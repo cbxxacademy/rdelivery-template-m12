@@ -2,7 +2,7 @@
 
 ## Overview
 
-This module builds on Module 11 by transitioning from **MVC with Thymeleaf views** to **RESTful APIs with JSON responses**. You will implement DTOs, Native SQL queries, `@RestController` endpoints, global exception handling, JWT authentication, and automated tests using MockMvc.
+This module builds on Module 11 by transitioning from **MVC with Thymeleaf views** to **RESTful APIs with JSON responses**. You will implement Native SQL queries, DTOs, `@RestController` endpoints, global exception handling, and JWT authentication. You will write the automated tests first, using Mockito for services and MockMvc for controllers.
 
 ---
 
@@ -35,8 +35,10 @@ Backoffice:  Browser → @Controller → Service → Repository (JPA) → Databa
 
 **Implementation Order:**
 ```
-1. DTOs → 2. Repository (Native SQL) → 3. Service (DTO methods) → 4. @RestController → 5. Tests
+1. Repository (Native SQL) → 2. Service tests → 3. DTOs → 4. Service (DTO methods) → 5. Controller tests → 6. @RestController
 ```
+
+Build every feature in this order. Tests always come before the code they check.
 
 > **Note:** The backoffice (`@Controller`) side from Module 11 already works with JPA. Module 12 adds the API side (`@RestController`) that uses DTOs and Native SQL.
 
@@ -291,7 +293,37 @@ dtos/
 
 ## Development Workflow
 
-### Step 1: Complete DTOs
+### Step 1: Complete Repository (Native SQL Queries)
+
+Write the actual SQL for each CRUD operation.
+
+**Location:** `src/main/java/com/rocketFoodDelivery/rocketFood/repository/`
+
+**Tasks:**
+- Replace `// todo:` comments with actual SQL statements
+- Use `:paramName` for query parameters
+- Add `@Modifying` + `@Transactional` for INSERT/UPDATE/DELETE
+- Run each query in DBeaver and confirm the result before moving on
+
+> **Important:** The repository already has complex queries implemented (e.g., `findRestaurantWithAverageRatingById` with JOINs and aggregation). Study those as reference for simpler CRUD queries.
+
+---
+
+### Step 2: Write Service Tests
+
+Write JUnit 5 unit tests for the service before its DTOs and methods. Mockito replaces the repository with a mock, so these tests never touch the database.
+
+**Location:** `src/test/java/com/rocketFoodDelivery/rocketFood/service/` (you create this folder)
+
+**Tasks:**
+- Create one test class per service. The starter project doesn't include any
+- Set up the mocks with `@ExtendWith(MockitoExtension.class)`, `@Mock` and `@InjectMocks`
+- Use `when(...).thenReturn(...)` to choose what the mocked repository returns
+- Test both success and failure scenarios
+
+---
+
+### Step 3: Complete DTOs
 
 Define the shape of your API request/response data.
 
@@ -305,24 +337,9 @@ Define the shape of your API request/response data.
 
 ---
 
-### Step 2: Complete Repository (Native SQL Queries)
+### Step 4: Complete Service (DTO Methods)
 
-Write the actual SQL for each CRUD operation.
-
-**Location:** `src/main/java/com/rocketFoodDelivery/rocketFood/repository/`
-
-**Tasks:**
-- Replace `// todo:` comments with actual SQL statements
-- Use `:paramName` for query parameters
-- Add `@Modifying` + `@Transactional` for INSERT/UPDATE/DELETE
-
-> **Important:** The repository already has complex queries implemented (e.g., `findRestaurantWithAverageRatingById` with JOINs and aggregation). Study those as reference for simpler CRUD queries.
-
----
-
-### Step 3: Complete Service (DTO Methods)
-
-Add service methods that convert between entities and DTOs.
+Add service methods that convert between entities and DTOs, and make the tests from Step 2 pass.
 
 **Location:** `src/main/java/com/rocketFoodDelivery/rocketFood/service/`
 
@@ -336,25 +353,9 @@ Add service methods that convert between entities and DTOs.
 
 ---
 
-### Step 4: Complete @RestController Endpoints
+### Step 5: Write Controller Tests
 
-Build API endpoints that connect services to JSON responses.
-
-**Location:** `src/main/java/com/rocketFoodDelivery/rocketFood/controller/api/`
-
-**Tasks:**
-- Inject the service using constructor injection
-- Implement CRUD endpoints following the API spec
-- Use `@GetMapping`, `@PostMapping`, `@PutMapping`, `@DeleteMapping`
-- Use `@RequestBody` for JSON input, `@PathVariable` for URL params, `@RequestParam` for query params
-- Use `ResponseBuilder` for success responses
-- Throw custom exceptions for error cases
-
----
-
-### Step 5: Write Tests
-
-Write automated integration tests using MockMvc.
+Write automated integration tests using MockMvc, before any controller code.
 
 **Location:** `src/test/java/com/rocketFoodDelivery/rocketFood/api/`
 
@@ -363,7 +364,7 @@ Write automated integration tests using MockMvc.
 - Test both success and failure scenarios
 - Verify HTTP status codes, response structure, and data values
 
-**How testing works in this project:**
+**How controller tests work in this project:**
 
 ```java
 @SpringBootTest                              // Loads the full Spring context
@@ -405,6 +406,22 @@ public class RestaurantApiControllerTest {
 
 ---
 
+### Step 6: Complete @RestController Endpoints
+
+Build API endpoints that connect services to JSON responses, and make the tests from Step 5 pass.
+
+**Location:** `src/main/java/com/rocketFoodDelivery/rocketFood/controller/api/`
+
+**Tasks:**
+- Inject the service using constructor injection
+- Implement CRUD endpoints following the API spec
+- Use `@GetMapping`, `@PostMapping`, `@PutMapping`, `@DeleteMapping`
+- Use `@RequestBody` for JSON input, `@PathVariable` for URL params, `@RequestParam` for query params
+- Use `ResponseBuilder` for success responses
+- Throw custom exceptions for error cases
+
+---
+
 ## Project Structure
 
 ```
@@ -435,19 +452,20 @@ src/main/java/com/rocketFoodDelivery/rocketFood/
 └── util/                       ← ResponseBuilder — NEW in Module 12
 
 src/test/java/com/rocketFoodDelivery/rocketFood/
-└── api/                        ← Integration tests — NEW in Module 12
-    ├── auth/
-    ├── restaurant/
-    ├── product/
-    ├── order/
-    └── ...
+├── api/                        ← Controller integration tests (MockMvc) — NEW in Module 12
+│   ├── auth/
+│   ├── restaurant/
+│   ├── product/
+│   ├── order/
+│   └── ...
+└── service/                    ← Service unit tests (JUnit 5 + Mockito) — you create this folder
 ```
 
 ---
 
 ## Tips for Success
 
-- Follow the implementation order: DTOs → Repository → Service → Controller → Tests
+- Follow the implementation order: Repository → Service tests → DTOs → Service → Controller tests → Controller
 - Study the **already-implemented examples** (AuthApiController, OrderApiController, OrderStatusApiController) as reference
 - Use `ResponseBuilder.buildOkResponse()` and `buildCreatedResponse()` for consistent responses
 - Throw `ResourceNotFoundException` / `BadRequestException` — the global handler does the rest
