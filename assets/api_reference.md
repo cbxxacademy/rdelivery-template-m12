@@ -1757,7 +1757,7 @@ Creates a new order with products.
 - Each product must belong to the specified restaurant
 - Cannot add the same product twice in one order
 
-**Response (200 OK):** Same format as GET /api/orders response for a single order.
+**Response (201 Created):** Same format as GET /api/orders response for a single order.
 
 **Response (400 Bad Request):**
 ```json
