@@ -1678,38 +1678,41 @@ GET /api/orders?type=customer&id=7
 
 **Response (200 OK):**
 ```json
-[
-    {
-        "id": 3,
-        "customer_id": 5,
-        "customer_name": "Cathy Spinka",
-        "customer_address": "7757 Darwin Causeway, Gerlachfort, 19822",
-        "restaurant_id": 1,
-        "restaurant_name": "Fast Pub",
-        "restaurant_address": "5398 Quigley Harbor, North Lynelle, 60808",
-        "courier_id": 3,
-        "courier_name": "Cathy Spinka",
-        "status": "in progress",
-        "products": [
-            {
-                "product_id": 2,
-                "product_name": "Vegetable Soup",
-                "quantity": 2,
-                "unit_cost": 1975,
-                "total_cost": 3950
-            },
-            {
-                "product_id": 4,
-                "product_name": "Peking Duck",
-                "quantity": 1,
-                "unit_cost": 175,
-                "total_cost": 175
-            }
-        ],
-        "total_cost": 5975,
-        "created_on": "2026-04-06T10:30:00"
-    }
-]
+{
+    "message": "Success",
+    "data": [
+        {
+            "id": 3,
+            "customer_id": 5,
+            "customer_name": "Cathy Spinka",
+            "customer_address": "7757 Darwin Causeway, Gerlachfort, 19822",
+            "restaurant_id": 1,
+            "restaurant_name": "Fast Pub",
+            "restaurant_address": "5398 Quigley Harbor, North Lynelle, 60808",
+            "courier_id": 3,
+            "courier_name": "Cathy Spinka",
+            "status": "in progress",
+            "products": [
+                {
+                    "product_id": 2,
+                    "product_name": "Vegetable Soup",
+                    "quantity": 2,
+                    "unit_cost": 1975,
+                    "total_cost": 3950
+                },
+                {
+                    "product_id": 4,
+                    "product_name": "Peking Duck",
+                    "quantity": 1,
+                    "unit_cost": 175,
+                    "total_cost": 175
+                }
+            ],
+            "total_cost": 4125,
+            "created_on": "2026-04-06T10:30:00"
+        }
+    ]
+}
 ```
 
 **Response (400 Bad Request) - invalid type:**
@@ -1757,7 +1760,7 @@ Creates a new order with products.
 - Each product must belong to the specified restaurant
 - Cannot add the same product twice in one order
 
-**Response (201 Created):** Same format as GET /api/orders response for a single order.
+**Response (201 Created):** Same format as the GET /api/orders response, with the single created order as `data` instead of a list.
 
 **Response (400 Bad Request):**
 ```json

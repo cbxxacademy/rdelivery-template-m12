@@ -27,10 +27,6 @@ public class OrderApiController {
     // ==================== DTO-Based API Endpoints ====================
 
 
-    // GET /api/orders - Get orders by type and id
-    // todo: implement get orders endpoint
-
-    
     // GET /api/orders?type={type}&id={id} - Get orders by type and id
     @GetMapping("/api/orders")
     public ResponseEntity<Object> getOrders(
@@ -40,7 +36,7 @@ public class OrderApiController {
             throw new BadRequestException("Type must be 'restaurant' or 'customer' or 'courier'");
         }
         List<ApiOrderDTO> orders = orderService.getOrdersByTypeAndId(type, id);
-        return ResponseEntity.ok(orders);
+        return ResponseBuilder.buildOkResponse(orders);
     }
 
     // POST /api/orders - Create new order
